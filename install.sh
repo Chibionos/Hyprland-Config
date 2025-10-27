@@ -15,6 +15,8 @@ NC='\033[0m' # No Color
 # Configuration directories
 HYPR_CONFIG_DIR="$HOME/.config/hypr"
 WAYBAR_CONFIG_DIR="$HOME/.config/waybar"
+BTOP_CONFIG_DIR="$HOME/.config/btop"
+CURSOR_CONFIG_DIR="$HOME/.config/Cursor/User"
 BACKUP_DIR="$HOME/.config/backups/$(date +%Y%m%d_%H%M%S)"
 
 echo -e "${BLUE}╔══════════════════════════════════════╗${NC}"
@@ -69,10 +71,33 @@ else
     print_info "No existing Waybar configuration found"
 fi
 
+# Backup shell configurations
+if [ -f "$HOME/.zshrc" ]; then
+    print_info "Backing up .zshrc"
+    cp "$HOME/.zshrc" "$BACKUP_DIR/.zshrc"
+fi
+if [ -f "$HOME/.config/starship.toml" ]; then
+    print_info "Backing up starship.toml"
+    cp "$HOME/.config/starship.toml" "$BACKUP_DIR/starship.toml"
+fi
+
+# Backup application configurations
+if [ -d "$BTOP_CONFIG_DIR" ]; then
+    print_info "Backing up btop config"
+    cp -r "$BTOP_CONFIG_DIR" "$BACKUP_DIR/btop"
+fi
+if [ -d "$CURSOR_CONFIG_DIR" ]; then
+    print_info "Backing up Cursor config"
+    cp -r "$CURSOR_CONFIG_DIR" "$BACKUP_DIR/Cursor"
+fi
+
 # Create config directories if they don't exist
 print_info "Creating configuration directories"
 mkdir -p "$HYPR_CONFIG_DIR"
 mkdir -p "$WAYBAR_CONFIG_DIR"
+mkdir -p "$BTOP_CONFIG_DIR"
+mkdir -p "$CURSOR_CONFIG_DIR"
+mkdir -p "$HOME/.config"
 
 # Install Hyprland configuration
 print_info "Installing Hyprland configuration"
@@ -83,6 +108,43 @@ print_success "Hyprland configuration installed"
 print_info "Installing Waybar configuration"
 cp -r waybar/* "$WAYBAR_CONFIG_DIR/"
 print_success "Waybar configuration installed"
+
+# Install shell configurations
+if [ -d "shell" ]; then
+    echo ""
+    print_info "Installing shell configurations"
+
+    if [ -f "shell/zsh/.zshrc" ]; then
+        cp shell/zsh/.zshrc ~/
+        print_success "Zsh configuration installed"
+    fi
+
+    if [ -f "shell/starship.toml" ]; then
+        cp shell/starship.toml ~/.config/
+        print_success "Starship configuration installed"
+    fi
+fi
+
+# Install application configurations
+if [ -d "btop" ]; then
+    echo ""
+    print_info "Installing btop configuration"
+    cp btop/btop.conf "$BTOP_CONFIG_DIR/"
+    print_success "btop configuration installed"
+fi
+
+if [ -d "cursor" ]; then
+    echo ""
+    print_info "Installing Cursor configuration"
+    if [ -f "cursor/settings.json" ]; then
+        cp cursor/settings.json "$CURSOR_CONFIG_DIR/"
+        print_success "Cursor settings installed"
+    fi
+    if [ -f "cursor/keybindings.json" ]; then
+        cp cursor/keybindings.json "$CURSOR_CONFIG_DIR/"
+        print_success "Cursor keybindings installed"
+    fi
+fi
 
 # Check for required dependencies
 echo ""
@@ -110,6 +172,10 @@ check_command "hypridle"
 check_command "hyprlock"
 check_command "swaync"
 check_command "pavucontrol"
+check_command "zsh"
+check_command "starship"
+check_command "btop"
+check_command "cursor"
 
 # Reminder to customize
 echo ""
@@ -117,6 +183,8 @@ print_warning "Important: Please customize the following files for your setup:"
 echo -e "  • ${YELLOW}$HYPR_CONFIG_DIR/monitors.conf${NC} - Adjust for your monitor setup"
 echo -e "  • ${YELLOW}$HYPR_CONFIG_DIR/bindings.conf${NC} - Modify keybindings to your preference"
 echo -e "  • ${YELLOW}$HYPR_CONFIG_DIR/autostart.conf${NC} - Add/remove autostart applications"
+echo -e "  • ${YELLOW}~/.zshrc${NC} - Update project paths and custom aliases"
+echo -e "  • ${YELLOW}~/.zshenv${NC} - Add your environment variables and secrets (create if needed)"
 echo ""
 
 # Check current monitor setup
@@ -143,8 +211,12 @@ fi
 print_info "Your old configuration has been backed up to:"
 echo "  $BACKUP_DIR"
 echo ""
-print_info "To reload Hyprland configuration:"
-echo "  • Press SUPER + SHIFT + R, or"
-echo "  • Run: hyprctl reload"
+print_info "To reload configurations:"
+echo "  • Hyprland: Press SUPER + SHIFT + R, or run: hyprctl reload"
+echo "  • Shell: Run: source ~/.zshrc (or restart your terminal)"
+echo "  • Cursor: Restart the editor"
 echo ""
-print_success "Enjoy your new Hyprland setup!"
+print_info "If you installed Zsh and want it as your default shell:"
+echo "  chsh -s \$(which zsh)"
+echo ""
+print_success "Enjoy your new setup!"

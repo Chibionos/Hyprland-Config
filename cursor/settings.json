@@ -1,0 +1,6 @@
+{
+    "window.commandCenter": true,
+    "workbench.sideBar.location": "right",
+    "explorer.confirmDelete": false,
+    "git.autofetch": true
+}
